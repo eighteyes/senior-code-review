@@ -1,0 +1,6 @@
+{
+  "name": "senior-code-review",
+  "description": "Panel code review: 18 single-concern reviewers fanned out in a workflow, adversarially verified, deduped into one severity-ranked report.",
+  "version": "0.1.0",
+  "author": { "name": "eighteyes" }
+}
