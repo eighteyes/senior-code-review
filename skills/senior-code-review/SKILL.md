@@ -47,7 +47,7 @@ Parse the user's args into three things:
 2. **effort** — `quick` (4 candidates/reviewer, 10-finding cap), `standard` (6/20, default), `thorough` (8/30). Map "quick look"→quick, "thorough/comprehensive/audit"→thorough.
 3. **target** — everything else, verbatim: a PR number, ref range, file paths, or free-form focus instructions.
 
-**Single-reviewer shortcut**: exactly ONE reviewer named + quick effort → skip the workflow. Dispatch one `Agent` (dev or general-purpose) with: read the charter at `~/ai/skills/senior-code-review/reviewers/<name>.md`, scope the diff yourself, review through that lens only, return findings with file/line/severity/failure_scenario. One subagent is not a workflow.
+**Single-reviewer shortcut**: exactly ONE reviewer named + quick effort → skip the workflow. Dispatch one `Agent` (dev or general-purpose) with: read the charter at `<this skill's base directory>/reviewers/<name>.md` (the base directory is announced when this skill loads), scope the diff yourself, review through that lens only, return findings with file/line/severity/failure_scenario. One subagent is not a workflow.
 
 Worked parses:
 
@@ -63,11 +63,18 @@ Otherwise launch the engine:
 ```
 Workflow({
   name: "review-panel",
-  args: { reviewers: "auto" | "all" | ["security", ...], target: "<verbatim>", effort: "standard" }
+  args: {
+    reviewers: "auto" | "all" | ["security", ...],
+    target: "<verbatim>",
+    effort: "standard",
+    charterDir: "<this skill's base directory>/reviewers"
+  }
 })
 ```
 
-The workflow is headless and returns once. It reads charters from `~/ai/skills/senior-code-review/reviewers/` (override with `args.charterDir`).
+The workflow is headless and returns once. **Always pass `charterDir`** as this skill's base directory + `/reviewers` — the charters travel with the plugin; the engine's built-in fallback path exists only on the author's machine.
+
+**First-run setup**: if the Workflow call fails with `"review-panel" not found`, the engine isn't installed yet (plugins can't bundle workflows natively). Run `bash "${CLAUDE_PLUGIN_ROOT}/bin/install.sh"` (the plugin root is two directories above this skill's base directory), then retry — the workflow registers without a session restart.
 
 ## Rendering the report
 
